@@ -34,6 +34,17 @@
 >
 > 修复后验证：Edge canvas 同串字宽 400→286 / 700→307 / 800→317（真字重递增）；DSH/Chromium 全家真粗体。此坑对一切从苹果提取的苹方字体成立（含上游静态 dump）。
 
+## v1.4 修复（2026-12-12 深夜）——里程碑：补回 SF kerning
+
+> **苹方源文件不带拉丁 kern**（它的拉丁本来就只是 107 个基本字符的 fallback），所以 v1.3 之前「T+o」「A+V」这类依赖 kern 的组合全部裸奔——深色 UI 里尤其显眼（衬线感/松散感）。
+>
+> v1.4 从官方 `SF-Pro-Text-*.otf` 提取全部 GPOS kern 对（逐对型 format 1 + class 型 format 2 展开），按码点映射进合并字体，并将单位从 2048 缩放至 1000：
+> - **GPOS `kern` 特性**：每档 ~6000 个码点对（DirectWrite/浏览器/现代应用）。
+> - **传统 `kern` 表**：同数据格式 0（GDI 老路径）。
+> - harfbuzz 实测：`Token` −122 units、`AV` −63、`To` −98 —— 收紧感与苹果原版一致。
+>
+> 教训：**合并字体时 GPOS 不会跟着字形自动搬家**，“只搬轮廓不搬 kern = kern 全丢”。
+
 ## 字体底本来源
 
 - **PingFang SC（新版）**：macOS 27 提取版 22.0d5e2，可变字体 wght 100–900（九个命名实例），经由 [miku26/PingFangUI-VF](https://github.com/miku26/PingFangUI-VF) 项目获取；本仓库用 fontTools 实例化 Light/Regular/Semibold/Bold/Heavy 五档后与 SF Pro Text 合并
