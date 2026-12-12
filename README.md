@@ -19,6 +19,15 @@
 
 > 初版合并未处理 UPM 差异：SF Pro Text 为 2048 upm、苹方为 1000 upm，1:1 搬运导致西文放大 2.048 倍。v1.1 起所有轮廓与字宽按 0.48828125 缩放，GDI 渲染比例正常。
 
+## v1.2 hinting 策略（2026-12-12）
+
+> 实测结论：**hint 只作用于西文、CJK 保持无 hint**。
+>
+> - ttfautohint 对 CJK 无专业支持（`-D hani` 直接报 Unknown script tag，只按拉丁蓝区逐字取整）——给 CJK 硬加 hint 会在小字号引入 **0.49px 字顶/字底抖动 + 曲线台阶**，比不加更差
+> - 苹方设计即无 hint（苹果哲学：Retina + 高质量 AA）；无 hint 时其字顶/字底天然对齐（实测抖动 0.28→0.0 @16px），轮廓与上游苹果静态版**逐点一致（0/300 差异）**
+> - 因此 v1.2 用 ttfautohint 生成的字节码**只保留在非 CJK 字形**（cmap ≥ 0x2E80 的字形指令清空），西文获得 hint 的间距/一致性收益，CJK 保持苹果曲线原件
+> - 渲染引擎吃 hint 情况：GDI（微信/PowerPoint）✓、FreeType（Telegram 64Gram 实验开关）✓、DirectWrite（Firefox/Chromium 默认）✗ 忽略——DWrite 环境下的 CJK 毛糙属于 Windows 低 DPI 物理极限
+
 ## 字体底本来源
 
 - **PingFang SC（新版）**：macOS 27 提取版 22.0d5e2，可变字体 wght 100–900（九个命名实例），经由 [miku26/PingFangUI-VF](https://github.com/miku26/PingFangUI-VF) 项目获取；本仓库用 fontTools 实例化 Light/Regular/Semibold/Bold/Heavy 五档后与 SF Pro Text 合并
