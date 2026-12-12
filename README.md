@@ -28,6 +28,12 @@
 > - 因此 v1.2 用 ttfautohint 生成的字节码**只保留在非 CJK 字形**（cmap ≥ 0x2E80 的字形指令清空），西文获得 hint 的间距/一致性收益，CJK 保持苹果曲线原件
 > - 渲染引擎吃 hint 情况：GDI（微信/PowerPoint）✓、FreeType（Telegram 64Gram 实验开关）✓、DirectWrite（Firefox/Chromium 默认）✗ 忽略——DWrite 环境下的 CJK 毛糙属于 Windows 低 DPI 物理极限
 
+## v1.3 修复（2026-12-12 深夜）——STAT 表移除
+
+> **苹果 STAT 表会让 Windows 把字重读成 1**（WPF GlyphTypeface 探针实测：带 STAT 时 400/700/800 全部报 Weight=1，Chromium 系因此把整个家族当单一面孔、所有加粗变合成膨胀）。静态实例不需要 STAT——v1.3 起全部字重移除 STAT 表，并把 OS/2 升到 v4、补全码页范围（GB2312 等）、fsType 归 0。
+>
+> 修复后验证：Edge canvas 同串字宽 400→286 / 700→307 / 800→317（真字重递增）；DSH/Chromium 全家真粗体。此坑对一切从苹果提取的苹方字体成立（含上游静态 dump）。
+
 ## 字体底本来源
 
 - **PingFang SC（新版）**：macOS 27 提取版 22.0d5e2，可变字体 wght 100–900（九个命名实例），经由 [miku26/PingFangUI-VF](https://github.com/miku26/PingFangUI-VF) 项目获取；本仓库用 fontTools 实例化 Light/Regular/Semibold/Bold/Heavy 五档后与 SF Pro Text 合并
