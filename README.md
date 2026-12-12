@@ -15,6 +15,10 @@
 | msyhbl（Heavy 槽） | 苹方 Semibold（600） | **苹方 Heavy（800）** |
 | original merged | 6 档 | 5 档（Light/Regular/Semibold/Bold/Heavy） |
 
+## v1.1 修复说明（2026-12-12）
+
+> 初版合并未处理 UPM 差异：SF Pro Text 为 2048 upm、苹方为 1000 upm，1:1 搬运导致西文放大 2.048 倍。v1.1 起所有轮廓与字宽按 0.48828125 缩放，GDI 渲染比例正常。
+
 ## 字体底本来源
 
 - **PingFang SC（新版）**：macOS 27 提取版 22.0d5e2，可变字体 wght 100–900（九个命名实例），经由 [miku26/PingFangUI-VF](https://github.com/miku26/PingFangUI-VF) 项目获取；本仓库用 fontTools 实例化 Light/Regular/Semibold/Bold/Heavy 五档后与 SF Pro Text 合并
